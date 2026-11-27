@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧭 IT 职业规划专家系统 · SOLCAT</title>
+<meta name="description" content="根据技能、兴趣、经验、学历与期望，用规则引擎推理推荐 IT 职业方向。仅供参考。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e1b4b">
+<style>
+  :root{
+    --accent:#6366f1;--accent2:#a855f7;--ok:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+    --bg1:#1e1b4b;--bg2:#312e81;--bg3:#4c1d95;
+    --panel:rgba(255,255,255,.94);--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));min-height:100vh;line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header.hero{color:#fff;text-align:center;padding:26px 12px 22px}
+  .hero .logo{font-size:52px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .hero h1{margin:8px 0 4px;font-size:clamp(24px,5vw,38px);letter-spacing:1px;
+    background:linear-gradient(90deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:4px 0;color:#c7d2fe;font-size:15px}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;
+    padding:5px 13px;font-size:12px;color:#e0e7ff;backdrop-filter:blur(6px)}
+  .badge.hot{background:rgba(99,102,241,.2);border-color:rgba(165,180,252,.6);color:#ede9fe}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border-radius:18px;box-shadow:0 18px 45px rgba(0,0,0,.22);overflow:hidden}
+  .card .head{padding:16px 20px;background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;
+    display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+  .card .head .n{margin-left:auto;font-size:12px;font-weight:500;opacity:.9}
+  .card .body{padding:18px 20px}
+  .group{margin-bottom:18px}.group:last-child{margin-bottom:0}
+  .group h3{font-size:14px;margin:0 0 9px;color:#374151;display:flex;align-items:center;gap:7px}
+  .group h3::before{content:"";width:4px;height:15px;border-radius:4px;background:var(--accent)}
+  .hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative;cursor:pointer;user-select:none}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{display:inline-block;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;
+    background:#fff;color:#4b5563;font-size:13px;transition:.18s}
+  .chip:hover span{border-color:var(--accent);transform:translateY(-1px)}
+  .chip input:checked+span{background:linear-gradient(100deg,var(--accent),var(--accent2));
+    border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(99,102,241,.35)}
+  input[type=text]{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;
+    font-size:14px;font-family:inherit;outline:none;transition:.18s}
+  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;border:0;border-radius:11px;padding:11px 20px;transition:.18s}
+  .btn-main{color:#fff;background:linear-gradient(100deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(99,102,241,.35)}
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(99,102,241,.45)}
+  .btn-ghost{background:#f3f4f6;color:#4b5563}.btn-ghost:hover{background:#e5e7eb}
+  .btn-small{padding:7px 13px;font-size:12px;background:#eef2ff;color:#4338ca}
+  .empty{color:var(--muted);text-align:center;padding:36px 10px;font-size:14px}
+  .empty .big{font-size:40px;display:block;margin-bottom:8px;opacity:.5}
+  .res-card{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:11px;background:#fff;
+    animation:slide .35s ease both}
+  @keyframes slide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .res-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .res-name{font-weight:700;font-size:15px}.res-cf{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--accent)}
+  .bar{height:8px;border-radius:99px;background:#eef1f5;margin-top:9px;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1);
+    background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .cf-note{font-size:11px;color:var(--muted);margin-top:5px}
+  .advice{background:#fff;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+    padding:10px 13px;margin-bottom:9px;font-size:13.5px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .advice .cf{float:right;color:var(--muted);font-size:11px;margin-left:8px}
+  .timeline{position:relative;padding-left:26px;margin-top:8px}
+  .timeline::before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--line)}
+  .step{position:relative;margin-bottom:11px;font-size:12.5px;animation:slide .3s ease both}
+  .step::before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.16)}
+  .step.fire::before{background:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.16)}
+  .step.assert::before{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .step.stop::before{background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.16)}
+  .step .k{display:inline-block;min-width:52px;font-size:10px;font-weight:700;letter-spacing:.5px;
+    text-transform:uppercase;color:var(--muted)}
+  .step.fire .k{color:#7c3aed}.step.assert .k{color:#059669}
+  .panel-full{margin-top:20px}
+  .devbox{display:none}.devbox.on{display:block}
+  .rule-row{display:flex;gap:10px;padding:7px 10px;border-bottom:1px dashed var(--line);font-size:12px}
+  .rule-row:last-child{border-bottom:0}
+  .rule-row code{color:#7c3aed;font-weight:700;min-width:96px}
+  .rule-row .cf{margin-left:auto;color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+  footer{text-align:center;color:#c7d2fe;font-size:12px;margin-top:26px;padding:0 10px}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#111827;color:#fff;
+    padding:12px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:99;
+    box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="logo">🧭</div>
+    <h1>IT 职业规划专家系统</h1>
+    <p>技能 · 兴趣 · 经验 · 学历 · 期望 → 推理出适合你的职业方向</p>
+    <p style="font-size:12.5px;color:#a5b4fc">基于产生式规则 + MYCIN 确定性因子（CF）的专家内核</p>
+    <div class="badges">
+      <span class="badge">⚙️ 规则驱动 · 非问卷树</span>
+      <span class="badge">🔍 全程推理轨迹</span>
+      <span class="badge hot">📌 仅供参考，路要自己走</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head">🧩 我的技能与期望 <span class="n" id="factCount">已选 0 项</span></div>
+      <div class="body">
+        <div id="factGroups"></div>
+        <div class="actions">
+          <button class="btn-main" id="runBtn">▶ 开始推理</button>
+          <button class="btn-ghost" id="resetBtn">↺ 重置</button>
+          <button class="btn-ghost" id="demoBtn">💡 填入示例</button>
+        </div>
+        <p class="note">提示：勾选你掌握的技能与个人偏好，点击「开始推理」。系统会推理推荐的 IT 职业方向，并给出能力差距与学习路径建议。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head">🎯 推荐职业方向 <span class="n" id="kbSize"></span></div>
+      <div class="body" id="results">
+        <div class="empty"><span class="big">🧭</span>选择左侧事实后点击「开始推理」<br>推荐岗位与学习路径将在这里出现</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card panel-full">
+    <div class="head">🧭 推理轨迹时间线 <span class="n" id="traceCount"></span></div>
+    <div class="body" id="trace"><div class="empty">推理过程将逐步记录在此</div></div>
+  </section>
+
+  <section class="card panel-full">
+    <div class="head">🔁 反向链演示 <span class="n">目标驱动 · 看看需要哪些事实</span></div>
+    <div class="body">
+      <div class="actions">
+        <select id="goalSelect" style="flex:1;min-width:180px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit"></select>
+        <button class="btn-small" id="backBtn">验证目标是否可证明</button>
+      </div>
+      <div id="backResult" class="note"></div>
+    </div>
+  </section>
+
+  <section class="card panel-full devbox" id="devbox">
+    <div class="head">🛠 开发者模式 <span class="n">Konami ↑↑↓↓←→←→BA</span></div>
+    <div class="body" id="devRules"></div>
+  </section>
+
+  <footer>
+    职业规划仅供参考，实际发展取决于个人努力、行业环境与时机的综合作用<br>
+    SOLCAT Expert Systems Lab · Powered by rule engine &amp; MYCIN CF
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================================================================
+ * SOLCAT Expert Engine — 浏览器版专家系统推理内核 v2.1
+ * 忠实移植自 Python core.py：正向链/反向链、MYCIN CF、冲突消解、解释追踪
+ * 零依赖，可直接 <script src> 或内联。全局导出 ExpertEngine / EE。
+ * =================================================================== */
+(function (global) {
+  'use strict';
+
+  // ---------- CF 代数（MYCIN）----------
+  const CF = {
+    combine(a, b) {
+      if (a >= 0 && b >= 0) return a + b - a * b;
+      if (a < 0 && b < 0) return a + b + a * b;
+      const denom = 1 - Math.min(Math.abs(a), Math.abs(b));
+      return denom === 0 ? 0 : (a + b) / denom;
+    },
+    repeat(cf, n) {
+      // n 条独立证据支持同一结论
+      let r = 0;
+      for (let i = 0; i < n; i++) r = CF.combine(r, cf);
+      return r;
+    },
+    conjunction(...cfs) { return cfs.length ? Math.min(...cfs) : 0; },
+    disjunction(...cfs) { return cfs.length ? Math.max(...cfs) : 0; }
+  };
+
+  // ---------- 操作符 ----------
+  const OP = {
+    EQ: '==', NE: '!=', GT: '>', GE: '>=', LT: '<', LE: '<=',
+    IN: 'in', CONTAINS: 'contains', MATCH: 'match', TRUE: 'true'
+  };
+
+  function compareOp(v, op, target) {
+    try {
+      switch (op) {
+        case OP.EQ: return v === target;
+        case OP.NE: return v !== target;
+        case OP.GT: return v > target;
+        case OP.GE: return v >= target;
+        case OP.LT: return v < target;
+        case OP.LE: return v <= target;
+        case OP.IN: return Array.isArray(target) && target.includes(v);
+        case OP.CONTAINS: return (typeof v === 'string' || Array.isArray(v)) && v.includes(target);
+        case OP.MATCH: return new RegExp(target).test(String(v));
+        case OP.TRUE: return !!v;
+        default: return v === target;
+      }
+    } catch (e) { return false; }
+  }
+
+  // ---------- Fact ----------
+  class Fact {
+    constructor(key, value = true, cf = 1.0, source = 'user') {
+      this.key = key;
+      this.value = value;
+      this.cf = Math.max(-1, Math.min(1, Number(cf)));
+      this.source = source;
+      this.timestamp = Date.now();
+    }
+    condition(key, op, target) { return this.key === key && compareOp(this.value, op, target); }
+  }
+
+  // ---------- Condition / Action / Rule ----------
+  // cond(key, op, value, {required, negate})  —— op 用 OP 常量或字符串
+  function cond(key, op, value, opt = {}) {
+    return { key, op: op || OP.EQ, value: value === undefined ? true : value,
+             required: opt.required !== false, negate: !!opt.negate };
+  }
+  function act(key, value = true, cf = 1.0, type = 'assert') {
+    return { key, value, cf, type };
+  }
+  // rule(id, name, conditions, actions, {cf, priority, desc, tags})
+  function rule(id, name, conditions, actions, opt = {}) {
+    return { id, name: name || '', conditions, actions,
+             cf: opt.cf === undefined ? 1.0 : opt.cf,
+             priority: opt.priority || 0, description: opt.desc || '',
+             tags: opt.tags || [], enabled: opt.enabled !== false,
+             _sigs: new Set() };
+  }
+
+  function condEvaluate(c, facts) {
+    let best = 0;
+    for (const f of facts) {
+      if (f.condition(c.key, c.op, c.value)) {
+        const hit = Math.abs(f.cf);
+        if (hit > best) best = hit;
+      }
+    }
+    let ok = best > 0;
+    if (c.negate) ok = !ok;
+    return [ok, ok ? best : 0];
+  }
+
+  function ruleEvaluate(r, facts) {
+    const cfs = [];
+    for (const c of r.conditions) {
+      const [ok, cf] = condEvaluate(c, facts);
+      if (c.required && !ok) return [false, 0];
+      if (ok) cfs.push(cf);
+    }
+    return cfs.length ? [true, Math.min(...cfs)] : [false, 0];
+  }
+
+  // ---------- Explanation ----------
+  class Explanation {
+    constructor() { this.steps = []; this._n = 0; }
+    log(kind, message, ruleId = null, detail = {}) {
+      this.steps.push({ step: ++this._n, kind, rule_id: ruleId, message, detail, timestamp: Date.now() });
+    }
+    why(key) {
+      const out = [`=== 为什么得到「${key}」 ===`];
+      const hits = this.steps.filter(s => s.message.includes(key) || JSON.stringify(s.detail).includes(key));
+      if (!hits.length) return out.concat(['  (无相关步骤)']);
+      return out.concat(hits.map(s => `  步骤${s.step} [${s.kind}] ${s.message}`));
+    }
+    how(ruleId) {
+      const out = [`=== 规则 ${ruleId} 触发记录 ===`];
+      const hits = this.steps.filter(s => s.rule_id === ruleId);
+      return out.concat(hits.length ? hits.map(s => `  步骤${s.step} ${s.message}`) : ['  (未触发)']);
+    }
+    timeline() { return this.steps.map(s => `${String(s.step).padStart(3)}. [${s.kind.padEnd(8)}] ${s.message}`); }
+  }
+
+  // ---------- KnowledgeBase ----------
+  class KnowledgeBase {
+    constructor(name = '未命名知识库', description = '') {
+      this.name = name; this.description = description;
+      this.version = '2.1'; this.author = 'SOLCAT Expert Systems Lab';
+      this.rules = []; this.egg = null; this.meta = {};
+    }
+    add(r) { this.rules.push(r); return this; }
+    get length() { return this.rules.length; }
+    toJSON() {
+      return JSON.stringify({
+        name: this.name, description: this.description, version: this.version,
+        author: this.author, egg: this.egg, meta: this.meta,
+        rules: this.rules.map(r => ({
+          id: r.id, name: r.name, cf: r.cf, priority: r.priority,
+          description: r.description, tags: r.tags, enabled: r.enabled,
+          conditions: r.conditions, actions: r.actions
+        }))
+      }, null, 2);
+    }
+    static fromJSON(s) {
+      const d = typeof s === 'string' ? JSON.parse(s) : s;
+      const kb = new KnowledgeBase(d.name, d.description);
+      kb.version = d.version || '2.1'; kb.author = d.author || '';
+      kb.egg = d.egg || null; kb.meta = d.meta || {};
+      (d.rules || []).forEach(r => kb.add(rule(r.id, r.name, r.conditions || [], r.actions || [], r)));
+      return kb;
+    }
+  }
+
+  // ---------- InferenceEngine ----------
+  class InferenceEngine {
+    constructor(kb = new KnowledgeBase(), opt = {}) {
+      this.kb = kb;
+      this.strategy = opt.strategy || 'priority'; // priority/recency/specificity/random
+      this.maxIterations = opt.maxIterations || 100;
+      this.explanation = new Explanation();
+      this.reset();
+    }
+    reset() {
+      this.explanation = new Explanation();
+      this.kb.rules.forEach(r => r._sigs = new Set());
+    }
+    _assert(wm, fact, source) {
+      const key = fact.key;
+      if (!wm.has(key)) {
+        const f = new Fact(key, fact.value, fact.cf, source || fact.source || 'user');
+        wm.set(key, f);
+        this.explanation.log('assert', `写入事实「${key}」= ${JSON.stringify(f.value)} (CF=${f.cf.toFixed(2)})`, null, { key, value: f.value, cf: f.cf });
+        return true;
+      }
+      const old = wm.get(key);
+      // 同值：合并 CF；不同值：CF 高者覆盖
+      if (JSON.stringify(old.value) === JSON.stringify(fact.value)) {
+        const merged = CF.combine(old.cf, fact.cf);
+        const changed = Math.abs(merged - old.cf) > 1e-6;
+        old.cf = merged;
+        if (changed) this.explanation.log('merge', `合并证据「${key}」CF→${merged.toFixed(2)}`, null, { key, cf: merged });
+        return changed;
+      }
+      if (fact.cf > old.cf) {
+        wm.set(key, new Fact(key, fact.value, fact.cf, source || fact.source || 'rule'));
+        this.explanation.log('override', `事实「${key}」被更高置信度结论覆盖`, null, { key, cf: fact.cf });
+        return true;
+      }
+      return false;
+    }
+    _signature(r, wm) {
+      return r.conditions.map(c => {
+        const f = wm.get(c.key);
+        return f ? `${c.key}:${JSON.stringify(f.value)}` : `${c.key}:none`;
+      }).join('|');
+    }
+    _score(r, wm, condCf, it) {
+      switch (this.strategy) {
+        case 'specificity': return r.conditions.length * 100 + condCf;
+        case 'recency': {
+          const f = wm.get(r.conditions[0] && r.conditions[0].key);
+          return f ? f.timestamp : it;
+        }
+        case 'random': return Math.random();
+        default: return (r.priority || 0) * 1000 + condCf * 10 + (100 - it);
+      }
+    }
+    _fire(r, condCf, wm, it) {
+      this.explanation.log('fire', `触发规则 [${r.id}] ${r.name} (条件CF=${condCf.toFixed(2)})`, r.id, { rule: r.id });
+      let produced = false;
+      for (const a of r.actions) {
+        const strength = Math.min(Math.abs(condCf), 1) * Math.abs(r.cf) * Math.abs(a.cf === undefined ? 1 : a.cf);
+        if (a.type === 'recommend' || a.type === 'advice') {
+          // 建议类：追加而非覆盖
+          const recKey = `${a.key}#${r.id}`;
+          if (this._assert(wm, new Fact(recKey, a.value, strength, 'rule:' + r.id), 'rule')) produced = true;
+        } else {
+          if (this._assert(wm, new Fact(a.key, a.value, strength, 'rule:' + r.id), 'rule')) produced = true;
+        }
+      }
+      return produced;
+    }
+    forward(facts = [], goalKey = null) {
+      this.reset();
+      const wm = new Map();
+      (facts || []).forEach(f => this._assert(wm, f instanceof Fact ? f : new Fact(f.key, f.value, f.cf, f.source), 'user'));
+      this.explanation.log('start', `正向链推理开始（初始事实 ${wm.size}，规则 ${this.kb.rules.length}，策略 ${this.strategy}）`);
+      for (let it = 1; it <= this.maxIterations; it++) {
+        const agenda = [];
+        for (const r of this.kb.rules) {
+          if (!r.enabled) continue;
+          const [ok, condCf] = ruleEvaluate(r, Array.from(wm.values()));
+          if (!ok || condCf <= 0) continue;
+          const sig = this._signature(r, wm);
+          if (r._sigs.has(sig)) continue;
+          agenda.push([this._score(r, wm, condCf, it), r, condCf]);
+        }
+        if (!agenda.length) { this.explanation.log('stop', `第 ${it} 轮：无可触发规则，推理结束`); break; }
+        agenda.sort((a, b) => b[0] - a[0]);
+        const [, r, condCf] = agenda[0];
+        r._sigs.add(this._signature(r, wm));
+        const produced = this._fire(r, condCf, wm, it);
+        if (!produced) { this.explanation.log('stop', '无新结论，推理收敛'); break; }
+        if (goalKey && wm.has(goalKey)) { this.explanation.log('goal', `目标「${goalKey}」已达成`); break; }
+      }
+      return wm;
+    }
+    backward(goal, facts = []) {
+      this.reset();
+      const wm = new Map();
+      (facts || []).forEach(f => this._assert(wm, f instanceof Fact ? f : new Fact(f.key, f.value, f.cf, f.source), 'user'));
+      const visited = new Set();
+      const prove = (g, depth) => {
+        if (depth > 30 || visited.has(g)) return false;
+        visited.add(g);
+        if (wm.has(g)) return true;
+        // 找结论中含 goal 的规则
+        for (const r of this.kb.rules) {
+          const hit = r.actions.some(a => a.key === g);
+          if (!hit) continue;
+          const ok = r.conditions.every(c => prove(c.key, depth + 1) || wm.has(c.key));
+          if (ok) {
+            this.explanation.log('backward', `反向链证明「${g}」← 规则[${r.id}]`, r.id);
+            this._fire(r, 1.0, wm, depth);
+            return true;
+          }
+        }
+        return false;
+      };
+      const result = prove(goal, 0);
+      this.explanation.log('conclusion', `反向链目标「${goal}」${result ? '可证明' : '无法证明'}`);
+      return { proved: result, wm };
+    }
+    // 便捷：把 Map 转成结论对象（按前缀分组）
+    results(wm) {
+      const out = {};
+      for (const [k, f] of wm) {
+        if (k.includes('#') && ['建议','advice','recommend','description'].some(x => k.includes(x))) continue;
+        out[k] = { value: f.value, cf: Number(f.cf.toFixed(3)), source: f.source };
+      }
+      return out;
+    }
+    // 便捷：提取所有建议
+    advice(wm) {
+      const out = [];
+      for (const [k, f] of wm) {
+        if (k.startsWith('建议') || k.startsWith('advice') || k.startsWith('recommend')) {
+          out.push({ text: f.value, cf: Number(f.cf.toFixed(3)) });
+        }
+      }
+      return out.sort((a, b) => b.cf - a.cf);
+    }
+  }
+
+  // ---------- 导出 ----------
+  const API = { CF, OP, Fact, cond, act, rule, condEvaluate, ruleEvaluate,
+                Explanation, KnowledgeBase, InferenceEngine, version: '2.1' };
+  global.ExpertEngine = API;
+  global.EE = API; // 短别名
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+const DOMAIN_KB = {"name": "IT 职业规划专家系统", "description": "基于技能、兴趣、经验、学历与期望，用 CF 不确定性推理推荐 IT 职业方向 —— 仅供参考", "version": "2.1", "author": "SOLCAT Expert Systems Lab", "rules": [{"id": "CAR-01", "name": "前端工程师", "conditions": [{"key": "技能", "op": "contains", "value": "HTML/CSS", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "JavaScript", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "前端交互", "required": true, "negate": false}], "actions": [{"key": "岗位:前端工程师", "value": "前端工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-01", "value": "能力差距：需熟悉浏览器渲染、响应式布局与至少一种现代框架。学习路径：HTML/CSS → JavaScript 基础 → React/Vue → TypeScript → 工程化与性能优化。", "cf": 1.0, "type": "recommend"}], "cf": 0.92, "priority": 12, "description": "基础前端组合", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": "基础前端组合"}, {"id": "CAR-02", "name": "高级前端工程师(React)", "conditions": [{"key": "技能", "op": "contains", "value": "React", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "JavaScript", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "TypeScript", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "前端交互", "required": true, "negate": false}, {"key": "工作年限", "op": "in", "value": ["3-5年", "5年以上"], "required": true, "negate": false}], "actions": [{"key": "岗位:高级前端工程师(React)", "value": "高级前端工程师(React)", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-02", "value": "能力差距：需具备架构设计、组件库沉淀与跨端方案经验。学习路径：深入 React 原理 → 状态管理 → 微前端 → 性能监控 → 技术管理或专家路线。", "cf": 1.0, "type": "recommend"}], "cf": 0.94, "priority": 14, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-03", "name": "Vue 前端工程师", "conditions": [{"key": "技能", "op": "contains", "value": "Vue", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "JavaScript", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "前端交互", "required": true, "negate": false}], "actions": [{"key": "岗位:Vue 前端工程师", "value": "Vue 前端工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-03", "value": "能力差距：Vue3 组合式 API、Pinia 状态管理与 Vite 工程化。学习路径：Vue3 + TypeScript → Vite → 组件库开发 → Node.js 全栈拓展。", "cf": 1.0, "type": "recommend"}], "cf": 0.88, "priority": 10, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-04", "name": "全栈工程师", "conditions": [{"key": "技能", "op": "contains", "value": "JavaScript", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Node.js", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "SQL", "required": true, "negate": false}, {"key": "兴趣", "op": "in", "value": ["前端交互", "底层系统"], "required": true, "negate": false}], "actions": [{"key": "岗位:全栈工程师", "value": "全栈工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-04", "value": "能力差距：需打通前后端与数据库，掌握接口设计与部署。学习路径：Node.js/Express → REST/GraphQL → SQL 优化 → Docker 部署 → 云原生。", "cf": 1.0, "type": "recommend"}], "cf": 0.9, "priority": 13, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-05", "name": "Java 后端工程师", "conditions": [{"key": "技能", "op": "contains", "value": "Java", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Spring Boot", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "SQL", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "底层系统", "required": true, "negate": false}], "actions": [{"key": "岗位:Java 后端工程师", "value": "Java 后端工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-05", "value": "能力差距：JVM 调优、并发编程与分布式中间件。学习路径：Java 基础 → Spring Boot → MySQL/Redis → 消息队列 → 微服务与高并发实战。", "cf": 1.0, "type": "recommend"}], "cf": 0.92, "priority": 13, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-06", "name": "Go 后端工程师", "conditions": [{"key": "技能", "op": "contains", "value": "Go", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Linux", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "底层系统", "required": true, "negate": false}, {"key": "期望", "op": "contains", "value": "高薪", "required": true, "negate": false}], "actions": [{"key": "岗位:Go 后端工程师", "value": "Go 后端工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-06", "value": "能力差距：并发模型、网络编程与云原生生态。学习路径：Go 基础 → goroutine/channel → 微服务框架 → Kubernetes → 云原生可观测性。", "cf": 1.0, "type": "recommend"}], "cf": 0.9, "priority": 12, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-07", "name": "Python 后端工程师", "conditions": [{"key": "技能", "op": "contains", "value": "Python", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "SQL", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "底层系统", "required": true, "negate": false}], "actions": [{"key": "岗位:Python 后端工程师", "value": "Python 后端工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-07", "value": "能力差距：Web 框架、异步编程与数据库建模。学习路径：Python 进阶 → FastAPI/Django → SQLAlchemy → 异步与缓存 → 容器化部署。", "cf": 1.0, "type": "recommend"}], "cf": 0.86, "priority": 10, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-21", "name": "C++ 后台/游戏开发", "conditions": [{"key": "技能", "op": "contains", "value": "C++", "required": true, "negate": false}, {"key": "兴趣", "op": "in", "value": ["底层系统", "硬件开发"], "required": true, "negate": false}], "actions": [{"key": "岗位:C++ 后台/游戏开发", "value": "C++ 后台/游戏开发", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-21", "value": "能力差距：内存管理、STL 与系统级编程。学习路径：C++11/17 → 数据结构与算法 → 网络编程 → 性能剖析 → 游戏引擎或高频后台方向。", "cf": 1.0, "type": "recommend"}], "cf": 0.88, "priority": 11, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-08", "name": "算法工程师(深度学习)", "conditions": [{"key": "技能", "op": "contains", "value": "机器学习", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "PyTorch", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "算法模型", "required": true, "negate": false}, {"key": "学历", "op": "in", "value": ["硕士", "博士"], "required": true, "negate": false}], "actions": [{"key": "岗位:算法工程师(深度学习)", "value": "算法工程师(深度学习)", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-08", "value": "能力差距：需扎实数学基础与论文复现能力；若缺少深度学习实战，建议补上。学习路径：线性代数/概率论 → 经典模型 → PyTorch 实战 → 顶会论文复现 → 业务落地与模型压缩。", "cf": 1.0, "type": "recommend"}], "cf": 0.95, "priority": 16, "description": "高学历 + 算法栈匹配", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": "高学历 + 算法栈匹配"}, {"id": "CAR-09", "name": "机器学习工程师", "conditions": [{"key": "技能", "op": "contains", "value": "机器学习", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Python", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "算法模型", "required": true, "negate": false}, {"key": "学历", "op": "==", "value": "本科", "required": true, "negate": false}], "actions": [{"key": "岗位:机器学习工程师", "value": "机器学习工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-09", "value": "能力差距：工程化落地能力（特征平台、模型服务）。学习路径：Python 数据栈 → scikit-learn → 模型部署(Flask/FastAPI) → MLOps → 业务指标优化。", "cf": 1.0, "type": "recommend"}], "cf": 0.82, "priority": 9, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-10", "name": "数据工程师", "conditions": [{"key": "技能", "op": "contains", "value": "SQL", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Python", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "数据分析", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "数据洞察", "required": true, "negate": false}], "actions": [{"key": "岗位:数据工程师", "value": "数据工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-10", "value": "能力差距：数据仓库建模与 ETL 调度。学习路径：SQL 进阶 → Python 数据处理 → Spark/Flink → 数仓分层 → 数据质量与治理。", "cf": 1.0, "type": "recommend"}], "cf": 0.9, "priority": 12, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-11", "name": "数据分析师", "conditions": [{"key": "技能", "op": "contains", "value": "Excel", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "数据分析", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "数据洞察", "required": true, "negate": false}, {"key": "学历", "op": "in", "value": ["大专", "本科"], "required": true, "negate": false}], "actions": [{"key": "岗位:数据分析师", "value": "数据分析师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-11", "value": "能力差距：业务理解与可视化表达。学习路径：Excel 高级函数 → SQL → Python(pandas) → Tableau/Power BI → 业务分析方法论。", "cf": 1.0, "type": "recommend"}], "cf": 0.85, "priority": 10, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-22", "name": "算法研究员(稳定向)", "conditions": [{"key": "技能", "op": "contains", "value": "机器学习", "required": true, "negate": false}, {"key": "学历", "op": "==", "value": "硕士", "required": true, "negate": false}, {"key": "期望", "op": "contains", "value": "稳定", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "算法模型", "required": true, "negate": false}], "actions": [{"key": "岗位:算法研究员(稳定向)", "value": "算法研究员(稳定向)", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-22", "value": "能力差距：偏研究机构或大厂基础研究岗，竞争较激烈。学习路径：夯实数学 → 发表论文/开源项目 → 实习积累 → 关注科研院所与头部实验室。", "cf": 1.0, "type": "recommend"}], "cf": 0.84, "priority": 10, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-12", "name": "DevOps 运维工程师", "conditions": [{"key": "技能", "op": "contains", "value": "Docker", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Kubernetes", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Linux", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "自动化运维", "required": true, "negate": false}], "actions": [{"key": "岗位:DevOps 运维工程师", "value": "DevOps 运维工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-12", "value": "能力差距：CI/CD 流水线与可观测性体系。学习路径：Linux 基础 → Shell/Python 脚本 → Docker → Kubernetes → Prometheus/Grafana → IaC。", "cf": 1.0, "type": "recommend"}], "cf": 0.93, "priority": 14, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-13", "name": "系统运维工程师", "conditions": [{"key": "技能", "op": "contains", "value": "Linux", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "自动化运维", "required": true, "negate": false}, {"key": "工作年限", "op": "==", "value": "1-3年", "required": true, "negate": false}], "actions": [{"key": "岗位:系统运维工程师", "value": "系统运维工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-13", "value": "能力差距：网络基础与自动化脚本。学习路径：Linux 管理 → TCP/IP → Shell/Python 自动化 → Ansible → 监控告警 → 向 DevOps 演进。", "cf": 1.0, "type": "recommend"}], "cf": 0.84, "priority": 9, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-14", "name": "测试工程师", "conditions": [{"key": "技能", "op": "contains", "value": "测试框架", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "质量保障", "required": true, "negate": false}], "actions": [{"key": "岗位:测试工程师", "value": "测试工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-14", "value": "能力差距：测试用例设计与缺陷分析。学习路径：测试基础理论 → 用例设计方法 → 接口测试(Postman) → 性能测试 → 质量体系建设。", "cf": 1.0, "type": "recommend"}], "cf": 0.88, "priority": 10, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-15", "name": "自动化测试工程师", "conditions": [{"key": "技能", "op": "contains", "value": "Selenium", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "测试框架", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Python", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "质量保障", "required": true, "negate": false}], "actions": [{"key": "岗位:自动化测试工程师", "value": "自动化测试工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-15", "value": "能力差距：框架封装与 CI 集成。学习路径：Python 基础 → Selenium/Pytest → Page Object 模式 → Jenkins CI → 测试平台开发。", "cf": 1.0, "type": "recommend"}], "cf": 0.92, "priority": 13, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-16", "name": "产品经理", "conditions": [{"key": "技能", "op": "contains", "value": "Figma", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Axure", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "沟通协作", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "产品规划", "required": true, "negate": false}], "actions": [{"key": "岗位:产品经理", "value": "产品经理", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-16", "value": "能力差距：需求分析与数据驱动决策。学习路径：用户调研 → PRD 撰写 → 原型设计 → 数据分析 → 项目管理 → 商业敏感度。", "cf": 1.0, "type": "recommend"}], "cf": 0.9, "priority": 12, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-17", "name": "数据产品经理", "conditions": [{"key": "技能", "op": "contains", "value": "数据分析", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "沟通协作", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "产品规划", "required": true, "negate": false}], "actions": [{"key": "岗位:数据产品经理", "value": "数据产品经理", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-17", "value": "能力差距：指标体系与数据产品架构。学习路径：SQL → 指标体系搭建 → BI 产品案例 → 埋点方案 → 数据驱动增长。", "cf": 1.0, "type": "recommend"}], "cf": 0.82, "priority": 9, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-18", "name": "渗透测试工程师", "conditions": [{"key": "技能", "op": "contains", "value": "网络安全", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "渗透测试", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "攻防安全", "required": true, "negate": false}], "actions": [{"key": "岗位:渗透测试工程师", "value": "渗透测试工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-18", "value": "能力差距：需在合法授权范围内实践。学习路径：网络协议 → Web 安全(OWASP Top10) → 靶场练习 → 渗透工具链 → 安全认证与合规。", "cf": 1.0, "type": "recommend"}], "cf": 0.93, "priority": 14, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-19", "name": "安全运维工程师", "conditions": [{"key": "技能", "op": "contains", "value": "网络安全", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "Linux", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "攻防安全", "required": true, "negate": false}], "actions": [{"key": "岗位:安全运维工程师", "value": "安全运维工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-19", "value": "能力差距：安全基线、日志分析与应急响应。学习路径：Linux 安全加固 → 防火墙/IDS → SIEM 日志分析 → 应急响应 → 等保合规。", "cf": 1.0, "type": "recommend"}], "cf": 0.86, "priority": 11, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-20", "name": "嵌入式工程师", "conditions": [{"key": "技能", "op": "contains", "value": "嵌入式", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "C语言", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "硬件开发", "required": true, "negate": false}], "actions": [{"key": "岗位:嵌入式工程师", "value": "嵌入式工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-20", "value": "能力差距：单片机/RTOS 与硬件调试。学习路径：C 语言进阶 → 单片机(STM32) → 原理图阅读 → RTOS → 驱动开发 → 示波器调试。", "cf": 1.0, "type": "recommend"}], "cf": 0.93, "priority": 14, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-23", "name": "高薪导向：后端/全栈进阶", "conditions": [{"key": "期望", "op": "contains", "value": "高薪", "required": true, "negate": false}, {"key": "兴趣", "op": "in", "value": ["底层系统", "前端交互"], "required": true, "negate": false}, {"key": "工作年限", "op": "in", "value": ["3-5年", "5年以上"], "required": true, "negate": false}], "actions": [{"key": "岗位:高薪导向：后端/全栈进阶", "value": "高薪导向：后端/全栈进阶", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-23", "value": "能力差距：需形成不可替代的技术深度。学习路径：选定主栈深耕 → 架构设计 → 高并发/分布式实战 → 技术影响力(开源/分享) → 跳槽或晋升谈判。", "cf": 1.0, "type": "recommend"}], "cf": 0.8, "priority": 8, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-24", "name": "应届生：前端起步", "conditions": [{"key": "工作年限", "op": "==", "value": "应届生", "required": true, "negate": false}, {"key": "技能", "op": "contains", "value": "HTML/CSS", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "前端交互", "required": true, "negate": false}], "actions": [{"key": "岗位:应届生：前端起步", "value": "应届生：前端起步", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-24", "value": "能力差距：缺少项目经验。学习路径：做一个完整项目上线 → Git 与协作规范 → 算法基础 → 面试题准备 → 实习/校招投递。", "cf": 1.0, "type": "recommend"}], "cf": 0.8, "priority": 8, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-25", "name": "应届生：测试起步", "conditions": [{"key": "工作年限", "op": "==", "value": "应届生", "required": true, "negate": false}, {"key": "兴趣", "op": "==", "value": "质量保障", "required": true, "negate": false}], "actions": [{"key": "岗位:应届生：测试起步", "value": "应届生：测试起步", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-25", "value": "能力差距：理论基础与工具使用。学习路径：软件测试基础 → 测试用例练习 → 接口测试工具 → Python 自动化入门 → 项目实战。", "cf": 1.0, "type": "recommend"}], "cf": 0.78, "priority": 7, "description": "", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": ""}, {"id": "CAR-EGG-01", "name": "【隐藏】SOLCAT 全栈龙 · 创世工程师", "conditions": [{"key": "彩蛋关键词", "op": "==", "value": "solcat全栈龙", "required": true, "negate": false}], "actions": [{"key": "岗位:SOLCAT 全栈龙 · 创世工程师", "value": "SOLCAT 全栈龙 · 创世工程师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-EGG-01", "value": "隐藏职业解锁：你已同时掌握前端、后端、算法与运维的龙之气息。建议需求：无限算力、三块显示器、以及一杯永不冷却的咖啡。", "cf": 1.0, "type": "recommend"}], "cf": 0.99, "priority": 99, "description": "输入暗号 solcat全栈龙 解锁", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": "输入暗号 solcat全栈龙 解锁"}, {"id": "CAR-EGG-02", "name": "【隐藏】开发者模式", "conditions": [{"key": "开发者模式", "op": "true", "value": true, "required": true, "negate": false}], "actions": [{"key": "岗位:SOLCAT 实验室首席架构师", "value": "SOLCAT 实验室首席架构师", "cf": 1.0, "type": "assert"}, {"key": "建议·CAR-EGG-02", "value": "Konami 秘籍生效：全部规则已展开，你的职业路径由你自己书写。推理，是一件很酷的事。", "cf": 1.0, "type": "recommend"}], "cf": 0.99, "priority": 98, "description": "Konami ↑↑↓↓←→←→BA 解锁", "enabled": true, "tags": ["IT", "职业规划"], "fire_count": 0, "desc": "Konami ↑↑↓↓←→←→BA 解锁"}], "egg": "SOLCAT-ES-2K26"};
+const kb = EE.KnowledgeBase.fromJSON(DOMAIN_KB);
+(function(){
+  'use strict';
+  const CFG = {
+    groups: [
+      {key:'技能', title:'技能栈', type:'multi', options:['HTML/CSS','JavaScript','TypeScript','React','Vue','Node.js','Java','Spring Boot','Python','Go','C++','SQL','Redis','Docker','Kubernetes','Linux','机器学习','深度学习','PyTorch','数据分析','Excel','测试框架','Selenium','网络安全','渗透测试','嵌入式','C语言','Figma','Axure','沟通协作'], hint:'可多选'},
+      {key:'兴趣', title:'兴趣偏好', type:'single', options:['前端交互','底层系统','数据洞察','算法模型','自动化运维','质量保障','产品规划','攻防安全','硬件开发']},
+      {key:'工作年限', title:'工作年限', type:'single', options:['应届生','1-3年','3-5年','5年以上']},
+      {key:'学历', title:'学历背景', type:'single', options:['大专','本科','硕士','博士']},
+      {key:'期望', title:'期望（可多选）', type:'multi', options:['高薪','稳定','创新','平衡']},
+      {key:'彩蛋关键词', title:'神秘暗号', type:'text', hint:'输入 solcat全栈龙 有惊喜'}
+    ],
+    resultPrefix:'岗位:',
+    resultTitle:'为你推荐的职业方向（按匹配度排序）：',
+    emptyResult:'未匹配到明确方向<br>试试补充技能、兴趣或调整经验年限',
+    goals:['岗位:算法工程师(深度学习)','岗位:全栈工程师','岗位:DevOps 运维工程师','岗位:SOLCAT 全栈龙 · 创世工程师'],
+    eggWord:'solcat全栈龙',
+    demo:{ '技能':['Python','SQL','机器学习','深度学习','PyTorch'], '兴趣':'算法模型', '工作年限':'3-5年', '学历':'硕士', '期望':['高薪','创新'] },
+    consoleLines:[
+      '  ____             _   _       _   _ ',
+      ' / ___|  ___  _ __| |_(_) __ _| |_| |__',
+      ' \\___ \\ / _ \\| \'__| __| |/ _` | __| \'_ \\',
+      '  ___) | (_) | |  | |_| | (_| | |_| | | |',
+      ' |____/ \\___/|_|   \\__|_|\\__,_|\\__|_| |_|',
+      '',
+      '  IT 职业规划专家系统  ·  SOLCAT Expert Systems Lab',
+      '  "推理，是一件很酷的事。"',
+      '  Konami: ↑↑↓↓←→←→BA   |   暗号: solcat全栈龙'
+    ]
+  };
+
+  const kb=EE.KnowledgeBase.fromJSON(DOMAIN_KB);
+  const engine=new EE.InferenceEngine(kb,{strategy:'priority'});
+  const state={};
+  let devMode=false;
+  const $=id=>document.getElementById(id);
+
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('on'),2600);}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  function buildFactsUI(){
+    const host=$('factGroups');host.innerHTML='';
+    CFG.groups.forEach(g=>{
+      const box=document.createElement('div');box.className='group';
+      const h=document.createElement('h3');
+      h.innerHTML=escapeHtml(g.title)+(g.hint?'<span class="hint">'+escapeHtml(g.hint)+'</span>':'');
+      box.appendChild(h);
+      state[g.key]=g.type==='multi'?new Set():'';
+      if(g.type==='text'){
+        const inp=document.createElement('input');inp.type='text';inp.id='fact-'+g.key;
+        inp.placeholder='例如：'+CFG.eggWord;
+        inp.addEventListener('input',()=>{state[g.key]=inp.value;updateCount();});
+        box.appendChild(inp);
+      }else{
+        const chips=document.createElement('div');chips.className='chips';
+        g.options.forEach(opt=>{
+          const lab=document.createElement('label');lab.className='chip';
+          const cb=document.createElement('input');cb.type=g.type==='multi'?'checkbox':'radio';
+          cb.name='g-'+g.key;cb.value=opt;
+          cb.addEventListener('change',()=>{
+            if(g.type==='multi'){cb.checked?state[g.key].add(opt):state[g.key].delete(opt);}
+            else state[g.key]=opt;
+            updateCount();
+          });
+          const sp=document.createElement('span');sp.textContent=opt;
+          lab.appendChild(cb);lab.appendChild(sp);chips.appendChild(lab);
+        });
+        box.appendChild(chips);
+      }
+      host.appendChild(box);
+    });
+    updateCount();
+  }
+
+  function updateCount(){
+    let n=0;
+    CFG.groups.forEach(g=>{if(g.type==='multi')n+=state[g.key].size;else if(state[g.key])n++;});
+    $('factCount').textContent='已选 '+n+' 项';
+  }
+
+  function collectFacts(){
+    const facts=[];
+    CFG.groups.forEach(g=>{
+      const v=state[g.key];
+      if(g.type==='multi'){if(v.size)facts.push(new EE.Fact(g.key,Array.from(v)));}
+      else if(g.type==='text'){if(v&&v.trim())facts.push(new EE.Fact(g.key,v.trim()));}
+      else if(v){facts.push(new EE.Fact(g.key,v));}
+    });
+    if(devMode)facts.push(new EE.Fact('开发者模式',true));
+    return facts;
+  }
+
+  function bar(cf){
+    const pct=Math.round(cf*100);
+    const color=cf>=.85?'linear-gradient(90deg,#dc2626,#f97316)':cf>=.7?'linear-gradient(90deg,#d97706,#f59e0b)':'linear-gradient(90deg,var(--accent),var(--accent2))';
+    return '<div class="bar"><i style="background:'+color+';width:'+pct+'%"></i></div>';
+  }
+
+  function render(){
+    const facts=collectFacts();
+    if(!facts.length){toast('请先勾选至少一项事实');return;}
+    const wm=engine.forward(facts);
+    const res=engine.results(wm);
+    const adv=engine.advice(wm);
+    const items=Object.keys(res).filter(k=>k.indexOf(CFG.resultPrefix)===0&&res[k].cf>0)
+      .map(k=>({name:res[k].value,cf:res[k].cf,source:res[k].source}))
+      .sort((a,b)=>b.cf-a.cf);
+    let html='';
+    if(items.length){
+      html+='<div style="font-size:13px;color:var(--muted);margin:2px 0 10px">'+CFG.resultTitle+'</div>';
+      items.forEach(c=>{
+        html+='<div class="res-card"><div class="res-top"><span class="res-name">🧭 '+escapeHtml(c.name)+
+          '</span><span class="res-cf">'+(c.cf*100).toFixed(1)+'%</span></div>'+bar(c.cf)+
+          '<div class="cf-note">来源 '+escapeHtml(c.source)+' · CF='+c.cf.toFixed(3)+'</div></div>';
+      });
+    }else{
+      html+='<div class="empty"><span class="big">🤔</span>'+CFG.emptyResult+'</div>';
+    }
+    if(adv.length){
+      html+='<div style="font-size:13px;color:var(--muted);margin:14px 0 8px">能力差距与学习路径：</div>';
+      adv.forEach(a=>{html+='<div class="advice"><span class="cf">'+(a.cf*100).toFixed(0)+'%</span>'+escapeHtml(a.text)+'</div>';});
+    }
+    $('results').innerHTML=html;
+    renderTrace(engine.explanation.steps);
+    buildGoals();
+    toast('推理完成：'+items.length+' 个候选方向');
+  }
+
+  function renderTrace(steps){
+    if(!steps||!steps.length){$('trace').innerHTML='<div class="empty">暂无推理步骤</div>';$('traceCount').textContent='';return;}
+    const names={start:'开始',assert:'写入',merge:'合并',override:'覆盖',fire:'触发',stop:'结束',goal:'目标',backward:'反向',conclude:'结论',warn:'警告',ask:'询问'};
+    let html='<div class="timeline">';
+    steps.forEach(s=>{
+      html+='<div class="step '+escapeHtml(s.kind)+'"><span class="k">'+escapeHtml(names[s.kind]||s.kind)+'</span> '+escapeHtml(s.message)+'</div>';
+    });
+    $('trace').innerHTML=html+'</div>';
+    $('traceCount').textContent=steps.length+' 步';
+  }
+
+  function buildGoals(){
+    const sel=$('goalSelect');const cur=sel.value;sel.innerHTML='';
+    CFG.goals.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g.replace(CFG.resultPrefix,'');sel.appendChild(o);});
+    if(cur)sel.value=cur;
+  }
+
+  function reset(){
+    CFG.groups.forEach(g=>{
+      if(g.type==='text'){state[g.key]='';const el=$('fact-'+g.key);if(el)el.value='';}
+      else if(g.type==='multi'){state[g.key].clear();}
+      else state[g.key]='';
+    });
+    document.querySelectorAll('.chip input').forEach(c=>c.checked=false);
+    $('results').innerHTML='<div class="empty"><span class="big">🧭</span>选择左侧事实后点击「开始推理」<br>推荐岗位与学习路径将在这里出现</div>';
+    $('trace').innerHTML='<div class="empty">推理过程将逐步记录在此</div>';
+    $('traceCount').textContent='';$('backResult').textContent='';
+    updateCount();
+  }
+
+  function demo(){
+    reset();
+    Object.keys(CFG.demo).forEach(key=>{
+      const val=CFG.demo[key],g=CFG.groups.find(x=>x.key===key);
+      if(!g)return;
+      if(g.type==='multi')val.forEach(v=>state[key].add(v));
+      else state[key]=val;
+      document.querySelectorAll('.chip input').forEach(c=>{
+        if(c.name==='g-'+key&&(g.type==='multi'?val.indexOf(c.value)>=0:c.value===val))c.checked=true;
+      });
+    });
+    updateCount();toast('已填入示例：算法技能 + 硕士 + 算法模型兴趣');
+  }
+
+  const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let kpos=0;
+  document.addEventListener('keydown',e=>{
+    const key=e.key.length===1?e.key.toLowerCase():e.key;
+    if(key===KONAMI[kpos]){kpos++;if(kpos===KONAMI.length){kpos=0;unlockDev();}}
+    else kpos=key===KONAMI[0]?1:0;
+  });
+  function unlockDev(){
+    devMode=true;$('devbox').classList.add('on');
+    let h='<p class="note">已解锁全部 '+kb.rules.length+' 条规则。隐藏规则以「【隐藏】」标记。</p>';
+    kb.rules.forEach(r=>{
+      const conds=r.conditions.map(c=>c.key+(c.negate?' ≠ ':' ')+c.op+' '+JSON.stringify(c.value)).join(' ∧ ');
+      h+='<div class="rule-row"><code>'+escapeHtml(r.id)+'</code><span>'+escapeHtml(r.name)+
+        ' <span style="color:#6b7280">IF '+escapeHtml(conds)+'</span></span><span class="cf">CF '+r.cf.toFixed(2)+'</span></div>';
+    });
+    $('devRules').innerHTML=h;
+    const inp=$('fact-彩蛋关键词');if(inp&&!inp.value){inp.value=CFG.eggWord;state['彩蛋关键词']=CFG.eggWord;updateCount();}
+    toast('🎉 Konami 秘籍生效 · 开发者模式已解锁');
+  }
+
+  $('runBtn').addEventListener('click',render);
+  $('resetBtn').addEventListener('click',reset);
+  $('demoBtn').addEventListener('click',demo);
+  $('backBtn').addEventListener('click',()=>{
+    const goal=$('goalSelect').value;if(!goal)return;
+    const engine2=new EE.InferenceEngine(kb,{strategy:'priority'});
+    const out=engine2.backward(goal,collectFacts());
+    $('backResult').innerHTML='<b>目标「'+escapeHtml(goal.replace(CFG.resultPrefix,''))+'」</b>：'+
+      (out.proved?'✅ 可证明':'❌ 当前事实不足以证明')+
+      '<br>反向链共 '+engine2.explanation.steps.length+' 步。完整轨迹已显示在下方时间线。';
+    renderTrace(engine2.explanation.steps);
+  });
+
+  $('kbSize').textContent='共 '+kb.rules.length+' 条规则';
+  buildFactsUI();buildGoals();
+  console.log('%c'+CFG.consoleLines.join('\n'),'color:#6366f1;font-weight:bold;font-size:12px;line-height:1.4');
+})();
+</script>
+</body>
+</html>
