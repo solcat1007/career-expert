@@ -1,0 +1,12 @@
+{
+  "name": "IT 职业规划专家系统",
+  "short_name": "职业专家",
+  "description": "根据技能、兴趣、经验与期望推理推荐 IT 职业方向的专家系统",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#1e1b4b",
+  "lang": "zh-CN",
+  "icons": []
+}
